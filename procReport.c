@@ -127,16 +127,16 @@ static unsigned long virt2phys(struct mm_struct *mm, unsigned long vpage)
 }
 
 static unsigned long count_pages(struct mm_struct *mm,
-                                 unsigned long *contig_pages,
-                                 unsigned long *noncontig_pages)
+                                 unsigned long *contig_pages, // AI-assisted: ChatGPT, 12/10/26, AI Log #6
+                                 unsigned long *noncontig_pages) // AI-assisted: ChatGPT, 12/10/26, AI Log
 {
     struct vm_area_struct *vma;
     unsigned long vpage;
-    unsigned long total_pages = 0;
-    unsigned long previous_vpage = 0;
-    unsigned long previous_physical_page_addr = 0;
+    unsigned long total_pages = 0; // AI-assisted: ChatGPT, 12/10/26, AI Log #2
+    unsigned long previous_vpage = 0; // AI-assisted: ChatGPT, 12/10/26, AI Log #5
+    unsigned long previous_physical_page_addr = 0; // AI-assisted: ChatGPT, 12/10/26, AI Log #5
 
-    *contig_pages = 0;
+    *contig_pages = 0; // AI-assisted: ChatGPT, 12/10/26, AI Log #6
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 1, 0)
     VMA_ITERATOR(vmi, mm, 0);
@@ -144,26 +144,27 @@ static unsigned long count_pages(struct mm_struct *mm,
 #else
     for (vma = mm->mmap; vma; vma = vma->vm_next) {
 #endif
+       // AI-assisted: ChatGPT, 12/10/26, AI Log #1
         for (vpage = vma->vm_start; vpage < vma->vm_end; vpage += PAGE_SIZE) {
             unsigned long physical_page_addr = virt2phys(mm, vpage);
 
-            if (physical_page_addr != 0) {
-                total_pages++;
+            if (physical_page_addr != 0) { // AI-assisted: ChatGPT, 12/10/26, AI Log #2
+                total_pages++; // AI-assisted: ChatGPT, 12/10/26, AI Log #2
 
                 // Check if the previous page is contiguous
-                if (previous_physical_page_addr != 0 &&
-                    vpage == previous_vpage + PAGE_SIZE &&
+                if (previous_physical_page_addr != 0 && // AI-assisted: ChatGPT, 12/10/26, AI Log #3
+                    vpage == previous_vpage + PAGE_SIZE && // AI-assisted: ChatGPT, 12/10/26, AI Log #4
                     physical_page_addr == previous_physical_page_addr + PAGE_SIZE) {
-                    (*contig_pages)++;
+                    (*contig_pages)++; // AI-assisted: ChatGPT, 12/10/26, AI Log #3
                 }
             }
 
-            previous_vpage = vpage;
-            previous_physical_page_addr = physical_page_addr;
+            previous_vpage = vpage; // AI-assisted: ChatGPT, 12/10/26, AI Log #5
+            previous_physical_page_addr = physical_page_addr; // AI-assisted: ChatGPT, 12/10/26, AI Log #5
         }
     }
 
-    *noncontig_pages = total_pages - *contig_pages;
+    *noncontig_pages = total_pages - *contig_pages; // AI-assisted: ChatGPT, 12/10/26, AI Log #6
 
     return total_pages;
 }
